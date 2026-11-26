@@ -1,0 +1,29 @@
+{
+  "restaurant": "Casa Oliva",
+  "introduction": "A small Mediterranean table with bright flavours and plates to share.",
+  "sections": [
+    {
+      "title": "To start",
+      "dishes": [
+        { "name": "Marinated olives", "description": "Lemon peel, rosemary and olive oil", "price": "€5" },
+        { "name": "Pan con tomate", "description": "Grilled sourdough, ripe tomato and sea salt", "price": "€7" },
+        { "name": "Burrata", "description": "Roasted peppers, basil and toasted almonds", "price": "€12" }
+      ]
+    },
+    {
+      "title": "Main plates",
+      "dishes": [
+        { "name": "Charred aubergine", "description": "White beans, tahini and pomegranate", "price": "€15" },
+        { "name": "Lemon roast chicken", "description": "Crisp potatoes and salsa verde", "price": "€19" },
+        { "name": "Grilled sea bass", "description": "Fennel, capers and burnt lemon", "price": "€23" }
+      ]
+    },
+    {
+      "title": "Something sweet",
+      "dishes": [
+        { "name": "Orange olive oil cake", "description": "Greek yoghurt and orange zest", "price": "€7" },
+        { "name": "Dark chocolate pot", "description": "Flaky sea salt and extra virgin olive oil", "price": "€8" }
+      ]
+    }
+  ]
+}

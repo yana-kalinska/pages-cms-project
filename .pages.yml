@@ -12,3 +12,47 @@ content:
       - name: body
         label: Body
         type: rich-text
+  - name: restaurant-menu
+    label: Restaurant menu
+    type: file
+    path: menu.json
+    format: json
+    fields:
+      - name: restaurant
+        label: Restaurant name
+        type: string
+        required: true
+      - name: introduction
+        label: Menu introduction
+        type: text
+      - name: sections
+        label: Menu sections
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title}"
+        fields:
+          - name: title
+            label: Section name
+            type: string
+            required: true
+          - name: dishes
+            label: Dishes
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{name}"
+            fields:
+              - name: name
+                label: Dish name
+                type: string
+                required: true
+              - name: description
+                label: Description
+                type: text
+              - name: price
+                label: Price as shown on the menu
+                type: string
+                required: true

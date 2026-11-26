@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Restaurant menu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baskervville:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #faf4e8;
+      --ink: #302519;
+      --olive: #383e27;
+      --rust: #8b3827;
+      --rule: #cbbb9f;
+      font-family: "DM Sans", sans-serif;
+      line-height: 1.55;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); }
+    header {
+      padding: clamp(2.75rem, 8vw, 6rem) 1.25rem;
+      border-bottom: .45rem solid #ad573c;
+      background: var(--olive);
+      color: var(--paper);
+      text-align: center;
+    }
+    h1, h2, h3, .intro { font-family: Baskervville, Georgia, serif; }
+    h1, h2, h3, p { margin: 0; }
+    h1 {
+      margin-block: .25rem .65rem;
+      font-size: clamp(2.9rem, 10vw, 7rem);
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -.03em;
+      overflow-wrap: anywhere;
+    }
+    .intro { max-width: 36ch; margin-inline: auto; font-size: clamp(1.1rem, 2.5vw, 1.45rem); font-style: italic; }
+    .intro:empty { display: none; }
+    main { width: min(100% - 2.5rem, 55rem); margin: 0 auto; padding: 1rem 0 4rem; }
+    .category {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+      column-gap: clamp(1.75rem, 6vw, 4rem);
+      align-items: baseline;
+      padding-block: 1.75rem;
+      border-bottom: 1px solid var(--rule);
+    }
+    h2 { color: var(--rust); font-size: 1.65rem; font-style: italic; font-weight: 400; line-height: 1.15; overflow-wrap: anywhere; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    .dish {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: .15rem 1rem;
+      padding-block: .7rem;
+      border-bottom: 1px dotted var(--rule);
+    }
+    .dish:first-child { padding-top: 0; }
+    .dish:last-child { border: 0; padding-bottom: 0; }
+    h3 { font-size: 1.35rem; font-weight: 400; line-height: 1.2; overflow-wrap: anywhere; }
+    .description { font-size: .93rem; grid-row: 2; grid-column: 1 / -1; overflow-wrap: anywhere; }
+    .price { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .status { padding-top: 1.5rem; }
+    @media (max-width: 37rem) {
+      .category { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="restaurant">Menu</h1>
+    <p class="intro" id="introduction"></p>
+  </header>
+  <main id="menu" aria-label="Menu">
+    <p class="status" role="status">Loading menu…</p>
+    <noscript><style>.status[role="status"] { display: none; }</style><p class="status">Enable JavaScript to view the menu.</p></noscript>
+  </main>
+  <script>
+    const menu = document.querySelector('#menu');
+
+    function element(tag, text, className = '') {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    async function renderMenu() {
+      const response = await fetch('./menu.json', { cache: 'no-cache' });
+      if (!response.ok) throw new Error('Menu data could not be loaded.');
+      const { restaurant, introduction, sections = [] } = await response.json();
+
+      document.title = restaurant + ' | Menu';
+      document.querySelector('#restaurant').textContent = restaurant;
+      document.querySelector('#introduction').textContent = introduction || '';
+
+      const groups = sections.map(({ title, dishes = [] }) => {
+        const group = element('section', '', 'category');
+        const list = element('ul', '');
+        list.setAttribute('role', 'list');
+
+        for (const { name, price, description } of dishes) {
+          const dish = element('li', '', 'dish');
+          dish.append(element('h3', name), element('p', price, 'price'));
+          if (description) dish.append(element('p', description, 'description'));
+          list.append(dish);
+        }
+
+        group.append(element('h2', title), list);
+        return group;
+      });
+
+      menu.replaceChildren(...(groups.length ? groups : [element('p', 'The menu is being updated.', 'status')]));
+    }
+
+    renderMenu().catch(() => {
+      const message = element('p', 'The menu couldn’t load. Please refresh the page to try again.', 'status');
+      message.setAttribute('role', 'status');
+      menu.replaceChildren(message);
+    });
+  </script>
+</body>
+</html>
