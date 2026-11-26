@@ -1,0 +1,14 @@
+media: media
+content:
+  - name: pages
+    label: Pages
+    type: collection
+    path: content
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: body
+        label: Body
+        type: rich-text
