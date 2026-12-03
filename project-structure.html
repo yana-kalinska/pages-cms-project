@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project structure | Casa Oliva</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baskervville:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #faf4e8;
+      --ink: #302519;
+      --olive: #383e27;
+      --rust: #8b3827;
+      --rule: #cbbb9f;
+      font-family: "DM Sans", sans-serif;
+      line-height: 1.55;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    .wrap { width: min(100% - 2.5rem, 65rem); margin-inline: auto; }
+    header { background: var(--olive); color: var(--paper); border-bottom: .45rem solid #ad573c; padding: 1.25rem 0 clamp(2rem, 6vw, 4rem); }
+    a { color: inherit; text-underline-offset: .2em; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+    h1, h2, h3 { font-family: Baskervville, Georgia, serif; font-weight: 400; line-height: 1.1; }
+    h1 { margin: 1.3rem 0 .45rem; font-size: clamp(2.6rem, 8vw, 5rem); letter-spacing: -.03em; }
+    h2 { font-size: clamp(1.7rem, 4vw, 2.5rem); color: var(--rust); margin: 0 0 .45rem; }
+    h3 { margin: .35rem 0; font-size: 1.45rem; }
+    p { margin: 0; }
+    main { padding-block: 0 3rem; }
+    section { padding-block: 1.75rem; border-bottom: 1px solid var(--rule); }
+    .flow {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(5.5rem, .45fr) minmax(0, 1fr) minmax(5.5rem, .45fr) minmax(0, 1fr);
+      align-items: stretch;
+      padding: 0;
+      margin: 1.15rem 0 0;
+      list-style: none;
+    }
+    .node {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 9rem;
+      padding: 1rem;
+      border: 1px solid var(--rule);
+      border-radius: .75rem;
+      background: #fffaf0;
+      overflow-wrap: anywhere;
+    }
+    .node--service { background: var(--olive); border-color: var(--olive); color: var(--paper); }
+    .node--service .file { color: #f0d7b6; }
+    .node p { font-size: .9rem; }
+    .connector {
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: .4rem;
+      padding-inline: .5rem;
+      color: var(--rust);
+      font-size: .75rem;
+      font-weight: 600;
+      text-align: center;
+    }
+    .arrow { position: relative; width: 100%; height: 1px; background: currentColor; }
+    .arrow::after {
+      content: "";
+      position: absolute;
+      inset: -.25rem 0 auto auto;
+      width: .45rem;
+      height: .45rem;
+      border: solid currentColor;
+      border-width: 1px 1px 0 0;
+      transform: rotate(45deg);
+    }
+    .flow-note { margin-top: .9rem; font-size: .92rem; }
+    .file { color: var(--rust); font-size: .85rem; }
+    .files { display: grid; grid-template-columns: max-content 1fr; gap: .55rem 1rem; margin-bottom: 0; }
+    dt { color: var(--rust); }
+    dd { margin: 0; }
+    @media (max-width: 42rem) {
+      .flow { grid-template-columns: minmax(0, 1fr); }
+      .node { min-height: auto; }
+      .connector { grid-template-columns: 1rem auto; justify-content: center; align-items: center; padding: .5rem; }
+      .arrow { width: 1px; height: 1.5rem; }
+      .arrow::after { inset: auto auto 0 -.22rem; transform: rotate(135deg); }
+      .files { grid-template-columns: 1fr; }
+      dd + dt { margin-top: .5rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a href="/">Back to menu</a>
+      <h1>Project structure</h1>
+      <p>How Casa Oliva signs in visitors and gets its menu content.</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <section aria-labelledby="visitor-flow">
+      <h2 id="visitor-flow">Opening the menu</h2>
+      <ol class="flow" role="list">
+        <li class="node">
+          <code class="file">index.html</code>
+          <h3>Browser</h3>
+          <p>Shows the login dialog and renders the menu.</p>
+        </li>
+        <li class="connector">Sends password<span class="arrow" aria-hidden="true"></span></li>
+        <li class="node node--service">
+          <code class="file">server.mjs</code>
+          <h3>Node.js server</h3>
+          <p>Checks the password and starts a session.</p>
+        </li>
+        <li class="connector">Reads after sign-in<span class="arrow" aria-hidden="true"></span></li>
+        <li class="node">
+          <code class="file">menu.json</code>
+          <h3>Menu data</h3>
+          <p>Stores the restaurant name, dishes, and prices.</p>
+        </li>
+      </ol>
+      <p class="flow-note">The server sends a session cookie after <code>POST /api/login</code>. The browser then uses that session to fetch the menu via <code>GET /api/menu</code>.</p>
+    </section>
+    <section aria-labelledby="editor-flow">
+      <h2 id="editor-flow">Editing the menu</h2>
+      <ol class="flow" role="list">
+        <li class="node node--service">
+          <code class="file">.pages.yml</code>
+          <h3>Pages CMS</h3>
+          <p>Uses the configuration to show editable menu fields.</p>
+        </li>
+        <li class="connector">Save creates a commit<span class="arrow" aria-hidden="true"></span></li>
+        <li class="node">
+          <code class="file">main / menu.json</code>
+          <h3>GitHub</h3>
+          <p>Stores the updated menu and its revision history.</p>
+        </li>
+        <li class="connector">Bring changes into local copy<span class="arrow" aria-hidden="true"></span></li>
+        <li class="node">
+          <code class="file">menu.json</code>
+          <h3>Local preview</h3>
+          <p>Reads the updated local file when you reload the menu.</p>
+        </li>
+      </ol>
+    </section>
+    <section aria-labelledby="files">
+      <h2 id="files">Key files</h2>
+      <dl class="files">
+        <dt><code>index.html</code></dt><dd>Menu layout, sign-in dialog, and browser code</dd>
+        <dt><code>server.mjs</code></dt><dd>Local web server, login, and menu API</dd>
+        <dt><code>menu.json</code></dt><dd>Editable restaurant and dish content</dd>
+        <dt><code>.pages.yml</code></dt><dd>Pages CMS editor configuration</dd>
+        <dt><code>project-structure.html</code></dt><dd>This guide</dd>
+      </dl>
+    </section>
+  </main>
+</body>
+</html>
