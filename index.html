@@ -62,6 +62,50 @@
     h3 { font-size: 1.35rem; font-weight: 400; line-height: 1.2; overflow-wrap: anywhere; }
     .description { font-size: .93rem; grid-row: 2; grid-column: 1 / -1; overflow-wrap: anywhere; }
     .price { font-weight: 600; font-variant-numeric: tabular-nums; }
+    dialog {
+      width: min(27rem, calc(100% - 2rem));
+      max-height: calc(100% - 2rem);
+      padding: clamp(1.5rem, 6vw, 2.5rem);
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink);
+    }
+    dialog::backdrop { background: var(--olive); }
+    dialog h2 { margin-bottom: .65rem; font-size: 2rem; }
+    dialog label { display: block; margin-top: 1.25rem; font-weight: 600; }
+    dialog input {
+      width: 100%;
+      padding: .65rem .75rem;
+      border: 1px solid var(--olive);
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+    }
+    dialog input:focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
+    .login-error { color: var(--rust); margin-top: .5rem; }
+    .login-error:empty { display: none; }
+    dialog button {
+      width: 100%;
+      margin-top: 1.25rem;
+      padding: .8rem 1rem;
+      border: 1px solid transparent;
+      background: var(--olive);
+      color: var(--paper);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    dialog button:disabled { opacity: .7; cursor: wait; }
+    dialog button:hover:not(:disabled) { background: var(--rust); }
+    dialog button:focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
+    footer {
+      width: min(100% - 2.5rem, 55rem);
+      margin: 0 auto;
+      padding: 1.25rem 0 2rem;
+      border-top: 1px solid var(--rule);
+    }
+    footer a { color: var(--rust); text-underline-offset: .2em; }
+    footer a:focus-visible { outline: 2px solid var(--rust); outline-offset: 4px; }
     .status { padding-top: 1.5rem; }
     @media (max-width: 37rem) {
       .category { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
@@ -69,14 +113,26 @@
   </style>
 </head>
 <body>
+  <dialog id="demo-login" aria-labelledby="login-title" aria-describedby="login-description">
+    <h2 id="login-title">Sign in to view the menu</h2>
+    <p id="login-description">Enter the demo password to open the menu.</p>
+    <form id="login-form" method="post" action="/api/login">
+      <label for="demo-password">Demo password</label>
+      <input id="demo-password" type="password" required autofocus
+             autocomplete="off" aria-describedby="login-error">
+      <p class="login-error" id="login-error" role="alert"></p>
+      <button>Sign in</button>
+    </form>
+  </dialog>
   <header>
-    <h1 id="restaurant">Menu</h1>
+    <h1 id="restaurant" tabindex="-1">Menu</h1>
     <p class="intro" id="introduction"></p>
   </header>
   <main id="menu" aria-label="Menu">
     <p class="status" role="status">Loading menu…</p>
     <noscript><style>.status[role="status"] { display: none; }</style><p class="status">Enable JavaScript to view the menu.</p></noscript>
   </main>
+  <footer><a href="/project-structure.html">Project structure</a></footer>
   <script>
     const menu = document.querySelector('#menu');
 
@@ -88,7 +144,7 @@
     }
 
     async function renderMenu() {
-      const response = await fetch('./menu.json', { cache: 'no-cache' });
+      const response = await fetch('/api/menu', { cache: 'no-cache' });
       if (!response.ok) throw new Error('Menu data could not be loaded.');
       const { restaurant, introduction, sections = [] } = await response.json();
 
@@ -115,11 +171,64 @@
       menu.replaceChildren(...(groups.length ? groups : [element('p', 'The menu is being updated.', 'status')]));
     }
 
-    renderMenu().catch(() => {
-      const message = element('p', 'The menu couldn’t load. Please refresh the page to try again.', 'status');
-      message.setAttribute('role', 'status');
-      menu.replaceChildren(message);
+    const login = document.querySelector('#demo-login');
+    const password = document.querySelector('#demo-password');
+    const loginError = document.querySelector('#login-error');
+
+    const form = document.querySelector('#login-form');
+    const signIn = form.querySelector('button');
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (signIn.disabled) return;
+      signIn.disabled = true;
+      password.readOnly = true;
+      signIn.textContent = 'Signing in…';
+      loginError.textContent = '';
+
+      try {
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: password.value }),
+        });
+
+        if (response.status === 401) {
+          password.setAttribute('aria-invalid', 'true');
+          loginError.textContent = 'Incorrect demo password. Try again.';
+          password.focus();
+          password.select();
+          return;
+        }
+
+        if (!response.ok) throw new Error('Sign-in request failed.');
+        password.value = '';
+        login.close();
+      } catch {
+        loginError.textContent = 'Couldn’t reach the demo server. Try again.';
+        password.focus();
+      } finally {
+        signIn.disabled = false;
+        password.readOnly = false;
+        signIn.textContent = 'Sign in';
+      }
     });
+
+    password.addEventListener('input', () => {
+      password.removeAttribute('aria-invalid');
+      loginError.textContent = '';
+    });
+
+    login.addEventListener('cancel', event => event.preventDefault());
+    login.addEventListener('close', () => {
+      document.querySelector('#restaurant').focus();
+      renderMenu().catch(() => {
+        const message = element('p', 'The menu couldn’t load. Please refresh the page to try again.', 'status');
+        message.setAttribute('role', 'status');
+        menu.replaceChildren(message);
+      });
+    }, { once: true });
+    login.showModal();
   </script>
 </body>
 </html>
